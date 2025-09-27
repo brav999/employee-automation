@@ -5,8 +5,8 @@ export const config = {
     port: 443,
     protocol: 'https',
     path: '/wd/hub',
-  
-    specs: ['./test/specs/**/*spec.ts'],
+    
+    specs: ['../../test/specs/**/*.spec.ts'],
     maxInstances: 2,
     framework: 'mocha',
     reporters: ['spec', ['allure', { outputDir: 'allure-results' }]],

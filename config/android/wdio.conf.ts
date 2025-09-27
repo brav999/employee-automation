@@ -6,10 +6,10 @@ export const config = {
     protocol: 'https',
     path: '/wd/hub',
   
-    specs: ['./test/specs/**/*.spec.ts'],
+    specs: ['../../test/specs/**/*.spec.ts'],
     maxInstances: 2,
     framework: 'mocha',
-    reporters: ['spec', ['allure', { outputDir: 'allure-results' }]],
+    reporters: ['spec'],
   
     services: [
       ['browserstack', {
@@ -19,17 +19,16 @@ export const config = {
     ],
   
     capabilities: [
-      // Android
       {
         platformName: 'Android',
-        'appium:deviceName': 'Google Pixel 5',
-        'appium:platformVersion': '12.0',
+        'appium:deviceName': 'Samsung Galaxy S25 Ultra',
+        'appium:platformVersion': '15.0',
         'appium:automationName': 'UiAutomator2',
         'appium:app': process.env.BROWSERSTACK_APP_ID,
         'bstack:options': {
           projectName: 'Employee Automation',
           buildName: 'build-android',
-          sessionName: 'android-test'
+          sessionName: 'android-test',
         }
       },
     ],
