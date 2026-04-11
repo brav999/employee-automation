@@ -1,48 +1,49 @@
-# 📱 Automação de Testes E2E Mobile
-WebdriverIO + Appium + TypeScript — execução local e via BrowserStack
+# Automação de Testes E2E Mobile
+WebdriverIO + Appium + TypeScript — execução local, BrowserStack e LambdaTest HyperExecute
 
-> Estrutura escalável para automação de apps móveis (Android e iOS). Suporta execução local com Appium e emuladores/simuladores, além de execução em dispositivos reais via BrowserStack.
-
----
-
-Sumário
-- Sobre
-- Tecnologias
-- Pré-requisitos
-- Instalação
-- Configuração (variáveis de ambiente e capabilities)
-- Scripts úteis
-- Executando os testes (local / BrowserStack)
-- Estrutura do projeto
-- Boas práticas
-- Troubleshooting rápido
-- Contribuição
-- Licença
-- Contato
+> Estrutura escalável para automação de apps móveis (Android e iOS). Suporta execução local com Appium, dispositivos reais via BrowserStack e execução paralela em nuvem via LambdaTest HyperExecute.
 
 ---
 
-## 📌 Sobre
-Este repositório fornece a base para automação E2E mobile usando TypeScript, WebdriverIO e Appium. O objetivo é oferecer uma estrutura reutilizável, com suporte a execuções locais e em nuvem (BrowserStack), organizada seguindo boas práticas como Page Object Model (POM).
+## Sumário
+- [Sobre](#sobre)
+- [Tecnologias](#tecnologias)
+- [Pré-requisitos](#pré-requisitos)
+- [Instalação](#instalação)
+- [Configuração](#configuração)
+- [Scripts disponíveis](#scripts-disponíveis)
+- [Executando os testes](#executando-os-testes)
+- [Estrutura do projeto](#estrutura-do-projeto)
+- [Boas práticas](#boas-práticas)
+- [Troubleshooting](#troubleshooting)
+- [Contribuição](#contribuição)
 
-## 🧰 Tecnologias
-- Node.js (v16+)
+---
+
+## Sobre
+Este repositório fornece a base para automação E2E mobile com TypeScript, WebdriverIO e Appium. Suporta três modos de execução:
+
+- **Local** — Appium + emulador/dispositivo físico
+- **BrowserStack** — dispositivos reais em nuvem
+- **LambdaTest HyperExecute** — execução paralela com autosplit em nuvem
+
+## Tecnologias
+- Node.js v20+
 - TypeScript
-- WebdriverIO (WDIO)
-- Appium
+- WebdriverIO v9
+- Appium v3
 - BrowserStack (opcional)
-- Mocha ou Jasmine (runner de testes)
-- Allure (opcional para relatórios)
+- LambdaTest HyperExecute (opcional)
+- Mocha (runner de testes)
 
-## ⚙️ Pré-requisitos
-Antes de começar, instale/tenha:
-- Node.js v16+
-- npm, yarn ou pnpm
-- Appium Server (para execução local)
-- Conta no BrowserStack (se for usar execução em nuvem)
-- Emulator/Simulator ou dispositivo físico (para execução local)
+## Pré-requisitos
+- Node.js v20+
+- npm
+- Appium Server (apenas para execução local)
+- Conta no BrowserStack e/ou LambdaTest (para execução em nuvem)
+- Emulador/simulador ou dispositivo físico (apenas para execução local)
 
-## 📦 Instalação
+## Instalação
 1. Clone o repositório:
 ```bash
 git clone https://github.com/brav999/wdio_appium_bs-automation.git
@@ -52,157 +53,127 @@ cd wdio_appium_bs-automation
 2. Instale as dependências:
 ```bash
 npm install
-# ou yarn install / pnpm install
-```
-
-3. Garanta suporte ao TypeScript (se ainda não estiver instalado como dev dependency):
-```bash
-npm install --save-dev ts-node typescript
 ```
 
 ---
 
-## 🔧 Configuração
+## Configuração
 
 ### Variáveis de ambiente
-Crie um arquivo `.env` na raiz (use `.env.example` como base). Nunca comite credenciais reais.
+Crie um arquivo `.env` na raiz do projeto. Nunca comite credenciais reais.
 
-Exemplo (.env):
-```
-BROWSERSTACK_USERNAME=seu_usuario
-BROWSERSTACK_ACCESS_KEY=sua_chave
-BROWSERSTACK_APP_ID=bs://<app-id>
+```env
+# LambdaTest / HyperExecute
+# Obtenha em: https://accounts.lambdatest.com/security
+LT_USERNAME=seu_username
+LT_ACCESS_KEY=sua_access_key
 
-APPIUM_HOST=127.0.0.1
-APPIUM_PORT=4723
+# ID do app enviado via LambdaTest App Automation
+# Exemplo: lt://APP1234567890abcdef
+LT_APP_ID=lt://seu_app_id
 
-DEVICE_NAME=emulator-5554
-PLATFORM_NAME=Android
-PLATFORM_VERSION=11.0
-```
-
-> Atenção: adicione `.env` ao `.gitignore`.
-
-### Capabilities de exemplo
-
-- Local (Appium)
-```ts
-const localCaps = {
-  platformName: process.env.PLATFORM_NAME || 'Android',
-  deviceName: process.env.DEVICE_NAME || 'emulator-5554',
-  platformVersion: process.env.PLATFORM_VERSION || '11.0',
-  app: '/caminho/para/app.apk',
-  automationName: 'UiAutomator2',
-  appWaitActivity: '*'
-};
+# Grid URL (padrão, normalmente não precisa alterar)
+LT_GRID_URL=mobile-hub.lambdatest.com
 ```
 
-- BrowserStack
-```ts
-const bsCaps = {
-  'bstack:options': {
-    projectName: 'Meu Projeto',
-    buildName: 'Build-1',
-    sessionName: 'Teste E2E Mobile',
-    userName: process.env.BROWSERSTACK_USERNAME,
-    accessKey: process.env.BROWSERSTACK_ACCESS_KEY
-  },
-  platformName: 'Android',
-  device: 'Google Pixel 6',
-  os_version: '13.0',
-  app: process.env.BROWSERSTACK_APP_ID
-};
+> O arquivo `.env` já está no `.gitignore`.
+
+### Upload do app na LambdaTest
+Para obter o `LT_APP_ID`, faça upload do `.apk`/`.ipa` em **App Automation → Upload** no painel da LambdaTest.
+
+---
+
+## Scripts disponíveis
+
+| Script | Descrição |
+|---|---|
+| `npm run test:android` | Executa testes Android localmente via Appium |
+| `npm run test:ios` | Executa testes iOS localmente via Appium |
+| `npm run test:testmu:android` | Executa testes Android na LambdaTest |
+| `npm run test:testmu:ios` | Executa testes iOS na LambdaTest |
+| `npm run hyperexecute` | Executa testes via LambdaTest HyperExecute (paralelo) |
+
+---
+
+## Executando os testes
+
+### Local (Appium)
+1. Inicie o Appium:
+   ```bash
+   npx appium
+   ```
+2. Certifique-se de que o emulador/simulador está rodando ou um dispositivo está conectado.
+3. Execute:
+   ```bash
+   npm run test:android
+   # ou
+   npm run test:ios
+   ```
+
+### LambdaTest (dispositivos reais)
+1. Configure o `.env` com `LT_USERNAME`, `LT_ACCESS_KEY` e `LT_APP_ID`.
+2. Execute:
+   ```bash
+   npm run test:testmu:android
+   # ou
+   npm run test:testmu:ios
+   ```
+
+### LambdaTest HyperExecute (execução paralela)
+1. Configure o `.env` com `LT_USERNAME` e `LT_ACCESS_KEY`.
+2. Execute:
+   ```bash
+   npm run hyperexecute
+   ```
+   O binário `hyperexecute.exe` é baixado automaticamente na primeira execução.
+
+> O HyperExecute distribui os specs automaticamente entre workers paralelos (autosplit). A configuração completa está em [`.hyperexecute.yml`](.hyperexecute.yml).
+
+---
+
+## Estrutura do projeto
+```
+├── config/
+│   ├── android/          # wdio.conf.ts para Android local
+│   ├── ios/              # wdio.conf.ts para iOS local
+│   └── testmu/           # wdio.conf.ts para LambdaTest (Android e iOS)
+├── test/
+│   ├── page/             # Page Objects
+│   ├── specs/            # Arquivos de spec (.spec.ts)
+│   └── steps/            # Step helpers
+├── .hyperexecute.yml     # Configuração do HyperExecute
+├── list-specs.js         # Descoberta de specs para o HyperExecute
+├── run-hyperexecute.js   # Executor cross-platform do CLI HyperExecute
+├── setup-hyperexecute.js # Download automático do binário HyperExecute
+└── .env                  # Credenciais locais (não commitado)
 ```
 
 ---
 
-## 📜 Scripts sugeridos (package.json)
-Exemplo de scripts para facilitar execuções:
-```json
-"scripts": {
-  "test": "npx wdio run ./wdio.conf.ts",
-  "test:local": "APPIUM_HOST=127.0.0.1 APPIUM_PORT=4723 npx wdio run ./wdio.conf.ts",
-  "test:bs": "npx wdio run ./wdio.bs.conf.ts",
-  "lint": "eslint . --ext .ts",
-  "build": "tsc -p tsconfig.json"
-}
-```
+## Boas práticas
+- Use Page Object Model (POM) para separar seleção de elementos da lógica de teste.
+- Prefira esperas explícitas (`waitForDisplayed()`) em vez de `browser.pause()`.
+- Mantenha testes isolados e independentes entre si.
+- Nunca comite o arquivo `.env` com credenciais reais.
 
 ---
 
-## ▶️ Executando os testes
+## Troubleshooting
 
-- Localmente
-  1. Inicie o Appium:
-     ```bash
-     npx appium --log-level error
-     ```
-  2. Certifique-se de que o emulador/simulador está rodando ou um dispositivo conectado.
-  3. Execute:
-     ```bash
-     npm run test:local
-     ```
-
-- No BrowserStack
-  1. Faça upload do seu app (.apk / .ipa) no BrowserStack e obtenha o app_id.
-  2. Defina `BROWSERSTACK_APP_ID` no `.env`.
-  3. Execute:
-     ```bash
-     npm run test:bs
-     ```
+| Problema | Solução |
+|---|---|
+| Erro de conexão com Appium | Verifique se o Appium está rodando e as configurações de host/porta |
+| `Unauthorized` na LambdaTest | Confirme `LT_USERNAME` e `LT_ACCESS_KEY` no `.env` |
+| App não reconhecido | Verifique se o `LT_APP_ID` corresponde a um app uploaded na sua conta |
+| `SyntaxError: addAbortListener` | Certifique-se de usar Node.js v20+ |
+| Falha no `test_discovery` do HyperExecute | Verifique se `list-specs.js` existe e se há arquivos `.spec.ts` em `test/specs/` |
 
 ---
 
-## 🗂 Estrutura sugerida do projeto
-```
-/src
-  /tests          -> Arquivos de especificação (.spec.ts)
-  /pageobjects    -> Page Objects (mapeamento de elementos e ações)
-  /services       -> Helpers, integrações externas, mocks
-  /helpers        -> Utilitários (gestos, waits, etc.)
-
-/config
-  wdio.conf.ts    -> Configuração base/local
-  wdio.bs.conf.ts -> Configuração para BrowserStack
-
-/reports          -> Relatórios de execução
-.env              -> Variáveis sensíveis (NÃO comitar)
-```
-
----
-
-## ✅ Boas práticas e dicas
-- Use Page Object Model (POM) para separar lógica de seleção/ação da lógica de teste.
-- Prefira esperas explícitas (e.g., waitForDisplayed()) em vez de browser.pause().
-- Mantenha testes isolados e independentes.
-- Adote um reporter (Allure, Spec Reporter) para melhor visibilidade dos resultados.
-- Adicione linting e CI (ex.: GitHub Actions) para manter qualidade.
-
----
-
-## 🚑 Troubleshooting rápido
-- Erro de conexão com Appium: verifique APPIUM_HOST e APPIUM_PORT e se o Appium está rodando.
-- App não instala: verifique o caminho do arquivo .apk/.ipa e permissões.
-- Timeout no BrowserStack: confirme que o upload do app foi concluído e o app_id está correto.
-- Falhas intermitentes: verifique esperas, estabilidade do emulador/dispositivo e logs do Appium/BrowserStack.
-
----
-
-## 🤝 Contribuição
+## Contribuição
 1. Faça um fork do repositório.
 2. Crie uma branch: `git checkout -b feature/nova-feature`.
-3. Faça commits claros: `git commit -m "Adiciona nova feature"`.
-4. Push para sua branch: `git push origin feature/nova-feature`.
-5. Abra um Pull Request.
+3. Faça commits claros e descritivos.
+4. Abra um Pull Request descrevendo as mudanças.
 
 Inclua testes e atualize a documentação quando necessário.
-
----
-
-## 📄 Licença
-Distribuído sob a licença MIT. Veja o arquivo LICENSE para detalhes.
-
----
-
-## 📬 Contato
-Desenvolvido por brav999. Para dúvidas ou sugestões, abra uma issue no repositório.
