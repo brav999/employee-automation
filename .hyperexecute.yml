@@ -1,0 +1,36 @@
+version: 0.1
+globalTimeout: 90
+testSuiteTimeout: 90
+testSuiteStep: 90
+
+runson: win11
+
+runtime:
+  language: node
+  version: "20"
+
+autosplit: true
+
+concurrency: 2
+
+tunnel: false
+
+env:
+  LT_GRID_URL: mobile-hub.lambdatest.com
+
+pre:
+  - npm install
+
+cacheKey: '{{ checksum "package-lock.json" }}'
+
+cacheDirectories:
+  - node_modules
+
+testDiscovery:
+  type: raw
+  mode: dynamic
+  command: node list-specs.js
+
+testRunnerCommand: npx wdio run config/testmu/android/wdio.conf.ts --spec $test
+
+jobLabel: ['wdio', 'appium', 'android', 'win', 'autosplit', 'hyperexecute']

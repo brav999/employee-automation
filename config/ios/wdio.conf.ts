@@ -1,4 +1,6 @@
 export const config = {
+    runner: 'local',
+    tsConfigPath: '../../tsconfig.json',
     user: process.env.BROWSERSTACK_USERNAME,
     key: process.env.BROWSERSTACK_ACCESS_KEY,
     hostname: 'hub.browserstack.com',

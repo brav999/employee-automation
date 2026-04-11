@@ -8,11 +8,7 @@ class HomePage {
      * define selectors using getter methods
      */
     public get headerTitle () {
-        return $('//android.widget.TextView[@text="Seja bem-vindo ao Domínio para Você!"]');
-    }
-
-    public get inputDocument () {
-        return $('~inputWelcomeScreenDocument');
+        return $('//android.widget.TextView[@text="TheApp"]');
     }
 }
 

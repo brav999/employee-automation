@@ -1,20 +1,21 @@
+import 'dotenv/config';
+
 export const config = {
+    runner: 'local',
+    tsConfigPath: '../../tsconfig.json',
     user: process.env.BROWSERSTACK_USERNAME,
     key: process.env.BROWSERSTACK_ACCESS_KEY,
-    hostname: 'hub.browserstack.com',
-    port: 443,
-    protocol: 'https',
-    path: '/wd/hub',
   
     specs: ['../../test/specs/**/*.spec.ts'],
-    maxInstances: 2,
+    maxInstances: 5,
     framework: 'mocha',
     reporters: ['spec'],
   
     services: [
       ['browserstack', {
         browserstackLocal: true, // ativa túnel quando necessário
-        app: process.env.BROWSERSTACK_APP_ID // ou 'bs://<id>'
+        app: process.env.BROWSERSTACK_APP_ID, // ou 'bs://<id>'
+        percy: false
       }]
     ],
   
@@ -36,6 +37,6 @@ export const config = {
     mochaOpts: {
       ui: 'bdd',
       timeout: 600000
-    }
+    },
   };
   
